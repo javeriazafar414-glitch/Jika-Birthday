@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Jika</title>
+<style>
+  :root{
+    --gold: #2196c9;
+    --gold-light: #7fd4f0;
+    --gold-deep: #1a7a9e;
+    --bg: #0a0a0a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg);
+    font-family: 'Georgia', 'Times New Roman', serif;
+    overflow: hidden;
+  }
+  .stage {
+    position: relative;
+    width: 100vw; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .page {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .page.active {
+    display: flex;
+    opacity: 1;
+  }
+  .title {
+    color: var(--gold-light);
+    font-size: 2.4em;
+    text-shadow: 0 0 15px rgba(33,150,201,0.6);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+    animation: fadeUp 1.2s ease;
+  }
+  .msg {
+    color: var(--gold);
+    font-size: 1.3em;
+    line-height: 1.8;
+    max-width: 600px;
+    animation: fadeUp 1.5s ease;
+  }
+  .big-number {
+    font-size: 6em;
+    color: var(--gold-light);
+    text-shadow: 0 0 25px rgba(33,150,201,0.8);
+    animation: pop 0.8s ease;
+  }
+  .calendar-box {
+    background: rgba(255,255,255,0.03);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    width: 180px;
+    overflow: hidden;
+    box-shadow: 0 0 25px rgba(33,150,201,0.4);
+    animation: pop 0.9s ease;
+  }
+  .cal-month {
+    background: var(--gold);
+    color: #0a0a0a;
+    font-weight: bold;
+    letter-spacing: 3px;
+    padding: 10px 0;
+    font-size: 1.1em;
+  }
+  .cal-date {
+    font-size: 3.6em;
+    color: var(--gold-light);
+    padding: 10px 0 0 0;
+    text-shadow: 0 0 15px rgba(33,150,201,0.6);
+    line-height: 1;
+  }
+  .cal-year {
+    color: var(--gold);
+    font-size: 1.1em;
+    padding: 6px 0 14px 0;
+    letter-spacing: 2px;
+  }
+  .arrow-label {
+    position: absolute;
+    bottom: 108px;
+    right: 20px;
+    color: var(--gold-light);
+    font-size: 0.95em;
+    font-style: italic;
+    max-width: 160px;
+    text-align: right;
+    text-shadow: 0 0 10px rgba(33,150,201,0.5);
+    z-index: 10;
+  }
+  ul.memories {
+    list-style: none;
+    padding: 0;
+    color: var(--gold-light);
+    font-size: 1.4em;
+    line-height: 2.2;
+  }
+  ul.memories li::before {
+    content: "✦ ";
+    color: var(--gold);
+  }
+  .special-line {
+    font-size: 1.8em;
+    color: var(--gold-light);
+    font-style: italic;
+    text-shadow: 0 0 20px rgba(33,150,201,0.7);
+    animation: glow 2s infinite alternate;
+  }
+  .signature {
+    margin-top: 30px;
+    font-size: 1.5em;
+    color: var(--gold);
+    font-style: italic;
+  }
+  .heart {
+    font-size: 3em;
+    color: var(--gold-light);
+    animation: beat 1.4s infinite ease-in-out;
+    margin-bottom: 10px;
+  }
+  .heart.red {
+    color: #c0293d;
+    text-shadow: 0 0 20px rgba(192,41,61,0.7);
+  }
+  .title.red {
+    color: #d84457;
+    text-shadow: 0 0 15px rgba(192,41,61,0.5);
+  }
+  .emoji-row {
+    font-size: 2em;
+    margin-bottom: 15px;
+    animation: fadeUp 1s ease;
+  }
+  .frame {
+    position: absolute;
+    inset: 18px;
+    border: 1.5px solid rgba(33,150,201,0.5);
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .frame::before, .frame::after {
+    content: "✦";
+    position: absolute;
+    color: var(--gold);
+    font-size: 1.2em;
+    text-shadow: 0 0 10px rgba(33,150,201,0.6);
+  }
+  .frame::before { top: -12px; left: -12px; }
+  .frame::after { bottom: -12px; right: -12px; }
+  .confetti-burst {
+    position: absolute;
+    pointer-events: none;
+    font-size: 2.2em;
+    animation: burstFly 1.6s ease-out forwards;
+    z-index: 20;
+  }
+  @keyframes burstFly {
+    0% { transform: translate(0,0) scale(0.6) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--bx), var(--by)) scale(1.1) rotate(360deg); opacity: 0; }
+  }
+  .cake-glow {
+    font-size: 4.5em;
+    animation: pop 0.9s ease, floatSlow 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(33,150,201,0.7));
+    margin-bottom: 10px;
+  }
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .music-toggle {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    width: 44px; height: 44px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-light);
+    font-size: 1.2em;
+    cursor: pointer;
+    background: rgba(33,150,201,0.05);
+    transition: all 0.3s ease;
+    z-index: 15;
+  }
+  .music-toggle:hover {
+    background: rgba(33,150,201,0.2);
+  }
+  .replay-btn {
+    margin-top: 25px;
+    padding: 10px 26px;
+    border: 1.5px solid var(--gold);
+    border-radius: 30px;
+    background: transparent;
+    color: var(--gold-light);
+    font-family: 'Georgia', serif;
+    font-size: 1em;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .replay-btn:hover {
+    background: rgba(33,150,201,0.15);
+    box-shadow: 0 0 20px rgba(33,150,201,0.5);
+  }
+
+  /* Navigation arrow */
+  .nav-arrow {
+    position: absolute;
+    bottom: 40px;
+    right: 40px;
+    width: 60px; height: 60px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-light);
+    font-size: 1.6em;
+    cursor: pointer;
+    background: rgba(33,150,201,0.05);
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(33,150,201,0.4);
+    z-index: 10;
+  }
+  .nav-arrow:hover {
+    background: rgba(33,150,201,0.2);
+    transform: scale(1.1);
+    box-shadow: 0 0 25px rgba(33,150,201,0.8);
+  }
+  .nav-arrow.hidden { display: none; }
+
+  /* dot progress */
+  .dots {
+    position: absolute;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 10;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(33,150,201,0.25);
+    transition: all 0.3s ease;
+  }
+  .dot.active {
+    background: var(--gold-light);
+    box-shadow: 0 0 8px var(--gold-light);
+  }
+
+  /* Floating gold balloons/sparkles background */
+  .float-deco {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.7;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.7; }
+    100% { transform: translateY(-10vh) rotate(20deg); opacity: 0; }
+  }
+  @keyframes fadeUp {
+    from { transform: translateY(25px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 10px rgba(33,150,201,0.5); }
+    to { text-shadow: 0 0 30px rgba(33,150,201,1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <div class="dots" id="dots"></div>
+  <div class="frame"></div>
+  <div class="music-toggle" id="musicToggle">♪</div>
+
+  <!-- Page 1 -->
+  <div class="page active" data-page="1">
+    <div class="emoji-row">🎉 🎈 🎉</div>
+    <div class="calendar-box">
+      <div class="cal-month">AUGUST</div>
+      <div class="cal-date">09</div>
+      <div class="cal-year">2026</div>
+    </div>
+    <p class="msg" style="margin-top:30px;">Something special is coming your way, Jika...</p>
+  </div>
+
+  <!-- Page 2 -->
+  <div class="page" data-page="2">
+    <div class="cake-glow">🎂</div>
+    <div class="title">Happy Birthday, Jika!</div>
+    <p class="msg">Somewhere in the universe, the 9th of August was written just for you — the day it decided to give the world its most beautiful reason to smile.<br>Every heartbeat of mine since has quietly thanked that day for bringing you into my life. Today, I celebrate you... and every little thing that makes you, you. 🎉💕</p>
+  </div>
+
+  <!-- Page 3 -->
+  <div class="page" data-page="3">
+    <div class="title" style="font-size:1.8em;">Close your eyes and make a wish 🕯️</div>
+    <svg width="180" height="240" viewBox="0 0 180 240" style="margin-top:10px;">
+      <!-- glow behind flame -->
+      <circle cx="90" cy="45" r="30" fill="#7fd4f0" opacity="0.25"/>
+      <!-- flame -->
+      <path d="M90 20 C 78 40, 78 58, 90 68 C 102 58, 102 40, 90 20 Z" fill="#ffd76a"/>
+      <path d="M90 34 C 84 46, 84 56, 90 62 C 96 56, 96 46, 90 34 Z" fill="#ff9a3c"/>
+      <!-- wick -->
+      <rect x="88" y="66" width="4" height="10" fill="#3a2b20"/>
+      <!-- candle body -->
+      <rect x="65" y="76" width="50" height="140" rx="6" fill="#f6f1e7"/>
+      <rect x="65" y="76" width="50" height="140" rx="6" fill="url(#candleShade)"/>
+      <!-- candle stripes -->
+      <rect x="65" y="110" width="50" height="8" fill="#2196c9" opacity="0.5"/>
+      <rect x="65" y="150" width="50" height="8" fill="#2196c9" opacity="0.5"/>
+      <rect x="65" y="190" width="50" height="8" fill="#2196c9" opacity="0.5"/>
+      <!-- base plate -->
+      <ellipse cx="90" cy="220" rx="40" ry="10" fill="#1a7a9e" opacity="0.4"/>
+
+      <!-- small sparkles around candle -->
+      <circle cx="35" cy="60" r="2" fill="#7fd4f0"/>
+      <circle cx="150" cy="55" r="2" fill="#7fd4f0"/>
+      <circle cx="45" cy="120" r="2" fill="#7fd4f0"/>
+      <circle cx="140" cy="130" r="2" fill="#7fd4f0"/>
+
+      <defs>
+        <linearGradient id="candleShade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#000000" stop-opacity="0.08"/>
+          <stop offset="50%" stop-color="#000000" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.12"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <p class="msg">Whatever you wish for, Jika... I hope it finds you. 💫</p>
+  </div>
+
+  <!-- Page 4 -->
+  <div class="page" data-page="4">
+    <div class="heart red">♥</div>
+    <div class="title red">I Love You</div>
+    <p class="msg">More than these words on a screen could ever say.<br>You're my favorite hello, my hardest goodbye, and my favorite person to love, always. 💛</p>
+  </div>
+
+  <!-- Page 5 -->
+  <div class="page" data-page="5">
+    <div class="emoji-row">🍫 💍 🌸</div>
+    <div class="title">Little Things I Cherish</div>
+    <ul class="memories">
+      <li>Dairy Milk Chocolate — a sweet memory between us</li>
+      <li>The Ring — a small promise of forever</li>
+      <li>Your Perfume — the scent that still feels like home</li>
+    </ul>
+  </div>
+
+  <!-- Page 6 -->
+  <div class="page" data-page="6">
+    <div class="emoji-row">✨🥂✨</div>
+    <div class="title">But the most special one of all...</div>
+    <p class="special-line">"Take me back to the night we met."</p>
+  </div>
+
+  <!-- Page 7 -->
+  <div class="page" data-page="7">
+    <div class="emoji-row">🎁</div>
+    <p class="msg">Every page of this was my little way of wrapping up all the things I feel but don't always say.<br>Here's to more birthdays, more memories, and forever more nights like the one we met. 🥂✨</p>
+  </div>
+
+  <!-- Page 8 -->
+  <div class="page" data-page="8">
+    <div class="emoji-row">🎂🎈🎉</div>
+    <div class="heart">♥</div>
+    <div class="title">Happy Birthday, Jika</div>
+    <p class="signature">From your Jashua</p>
+    <button class="replay-btn" id="replayBtn">Watch Again ↺</button>
+  </div>
+
+  <div class="arrow-label" id="arrowLabel"></div>
+  <div class="nav-arrow" id="navArrow">➜</div>
+</div>
+
+<script>
+  const totalPages = 8;
+  let current = 1;
+
+  const dotsContainer = document.getElementById('dots');
+  for (let i = 1; i <= totalPages; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.id = 'dot' + i;
+    dotsContainer.appendChild(d);
+  }
+
+  function showPage(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelector('.page[data-page="' + n + '"]').classList.add('active');
+    document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+    document.getElementById('dot' + n).classList.add('active');
+
+    const arrow = document.getElementById('navArrow');
+    if (n >= totalPages) {
+      arrow.classList.add('hidden');
+    } else {
+      arrow.classList.remove('hidden');
+    }
+
+    const label = document.getElementById('arrowLabel');
+    if (n === 1) {
+      label.textContent = 'Are you excited for more?';
+    } else {
+      label.textContent = '';
+    }
+  }
+
+  function burstConfetti(x, y) {
+    const symbols = ['✦','✧','🎉','⭐','●','🎈','💫'];
+    const colors = ['#7fd4f0','#2196c9','#c0293d','#a78bd8','#3fa9a0','#e8e8e8'];
+    for (let i = 0; i < 18; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-burst';
+      c.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      c.style.color = colors[Math.floor(Math.random() * colors.length)];
+      c.style.fontSize = (18 + Math.random() * 20) + 'px';
+      c.style.left = x + 'px';
+      c.style.top = y + 'px';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 90 + Math.random() * 150;
+      c.style.setProperty('--bx', Math.cos(angle) * dist + 'px');
+      c.style.setProperty('--by', Math.sin(angle) * dist + 'px');
+      stage.appendChild(c);
+      setTimeout(() => c.remove(), 1700);
+    }
+  }
+
+  document.getElementById('navArrow').addEventListener('click', (e) => {
+    burstConfetti(e.clientX, e.clientY);
+    if (current < totalPages) {
+      current++;
+      showPage(current);
+    }
+  });
+
+  // Floating gold decorations (balloons + sparkles)
+  const decos = ['balloon','✦','✧','balloon','⭐','🥳'];
+  const decoColors = ['#7fd4f0','#2196c9','#c0293d','#a78bd8','#3fa9a0','#1a7a9e','#e8e8e8','#3fae5c'];
+  const stage = document.getElementById('stage');
+  const balloonSVG = (color) => `<svg width="26" height="34" viewBox="0 0 26 34" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="13" cy="13" rx="12" ry="13" fill="${color}"/>
+      <path d="M13 26 L11 30 L15 30 Z" fill="${color}"/>
+      <line x1="13" y1="30" x2="13" y2="34" stroke="${color}" stroke-width="1"/>
+    </svg>`;
+  function spawnDeco() {
+    const el = document.createElement('div');
+    el.className = 'float-deco';
+    const type = decos[Math.floor(Math.random() * decos.length)];
+    const color = decoColors[Math.floor(Math.random() * decoColors.length)];
+    if (type === 'balloon') {
+      el.innerHTML = balloonSVG(color);
+    } else {
+      el.textContent = type;
+      el.style.color = color;
+      el.style.fontSize = (12 + Math.random() * 22) + 'px';
+    }
+    el.style.left = Math.random() * 95 + 'vw';
+    const duration = 4 + Math.random() * 4;
+    el.style.animationDuration = duration + 's';
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), duration * 1000);
+  }
+  setInterval(spawnDeco, 900);
+  for (let i = 0; i < 6; i++) setTimeout(spawnDeco, i * 400);
+
+  showPage(1);
+
+  // Replay button
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    current = 1;
+    showPage(1);
+  });
+
+  // Soft ambient background music (generated melody, no external files needed)
+  let audioCtx = null;
+  let musicPlaying = false;
+  let melodyTimer = null;
+
+  const melody = [
+    {f:261.63, d:0.35}, {f:261.63, d:0.25}, {f:293.66, d:0.6}, {f:261.63, d:0.6}, {f:349.23, d:0.6}, {f:329.63, d:1.1},
+    {f:261.63, d:0.35}, {f:261.63, d:0.25}, {f:293.66, d:0.6}, {f:261.63, d:0.6}, {f:392.00, d:0.6}, {f:349.23, d:1.1},
+    {f:261.63, d:0.35}, {f:261.63, d:0.25}, {f:523.25, d:0.6}, {f:440.00, d:0.6}, {f:349.23, d:0.6}, {f:329.63, d:0.6}, {f:293.66, d:1.1},
+    {f:466.16, d:0.35}, {f:466.16, d:0.25}, {f:440.00, d:0.6}, {f:349.23, d:0.6}, {f:392.00, d:0.6}, {f:349.23, d:1.4}
+  ];
+  let noteIndex = 0;
+
+  function playNote(freq, startTime, duration) {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(0.22, startTime + 0.08);
+    gain.gain.linearRampToValueAtTime(0, startTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  function startMusic() {
+    if (musicPlaying) return;
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    musicPlaying = true;
+    document.getElementById('musicToggle').textContent = '♫';
+
+    function scheduleLoop() {
+      if (!musicPlaying) return;
+      const now = audioCtx.currentTime;
+      const note = melody[noteIndex % melody.length];
+      playNote(note.f, now, note.d);
+      const gap = (noteIndex % melody.length === melody.length - 1) ? note.d * 1000 + 900 : note.d * 1000 + 60;
+      noteIndex++;
+      melodyTimer = setTimeout(scheduleLoop, gap);
+    }
+    scheduleLoop();
+  }
+
+  function stopMusic() {
+    musicPlaying = false;
+    if (melodyTimer) clearTimeout(melodyTimer);
+    document.getElementById('musicToggle').textContent = '♪';
+  }
+
+  document.getElementById('musicToggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!musicPlaying) {
+      startMusic();
+    } else {
+      stopMusic();
+    }
+  });
+
+  // Try to start music automatically on the very first interaction anywhere on the page
+  function autoStartOnce() {
+    startMusic();
+    document.removeEventListener('click', autoStartOnce);
+    document.removeEventListener('touchstart', autoStartOnce);
+  }
+  document.addEventListener('click', autoStartOnce);
+  document.addEventListener('touchstart', autoStartOnce);
+</script>
+
+</body>
+</html>
